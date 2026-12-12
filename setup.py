@@ -25,6 +25,6 @@ setup(
     entry_points={
         'console_scripts': [
             'monitor = countup_monitor.monitor:main',
-	],
+        ],
     },
 )
