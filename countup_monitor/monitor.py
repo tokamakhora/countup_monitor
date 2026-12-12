@@ -12,7 +12,10 @@ class CountupMonitor(Node):
     def __init__(self):
         super().__init__('countup_monitor')
 
-        self.timeout_sec = 2.0
+        self.declare_parameter('timeout_sec', 2.0)
+        self.timeout_sec = float(self.get_parameter('timeout_sec').value)
+        if self.timeout_sec <= 0:
+            raise ValueError('timeout_sec must be greater than zero')
         self.last_message_time = time.monotonic()
         self.timed_out = False
 
