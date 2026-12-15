@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Yoshinari Aita
+# SPDX-License-Identifier: BSD-3-Clause
+
 name: ROS 2 tests
 
 on:
