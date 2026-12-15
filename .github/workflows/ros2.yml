@@ -1,0 +1,28 @@
+name: ROS 2 tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: ros:jazzy
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: countup_ws/src/countup_monitor
+
+      - name: Build and check timeout behavior
+        shell: bash
+        run: |
+          bash -xv countup_ws/src/countup_monitor/test/test_monitor.bash "$GITHUB_WORKSPACE/countup_ws"
+
+      - name: Run package tests
+        shell: bash
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          cd countup_ws
+          source install/setup.bash
+          colcon test --packages-select countup_monitor
+          colcon test-result --verbose
