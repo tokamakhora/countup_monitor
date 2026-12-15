@@ -12,12 +12,12 @@ source /opt/ros/jazzy/setup.bash
 cd "$workspace_dir"
 colcon build --packages-select countup_monitor
 source install/setup.bash
-timeout 6s ros2 topic echo /countup_timeout >"$topic_log" 2>&1 &
+timeout 6s ros2 topic echo /countup_timeout std_msgs/msg/Bool >"$topic_log" 2>&1 &
 topic_pid=$!
 
 (
   sleep 2
-  timeout 2s ros2 topic pub -r 2 /countup std_msgs/msg/Int16 "{data: 1}"
+  timeout 2s ros2 topic pub -r 2 /countup std_msgs/msg/Int16 "{data: -5}"
 ) >/dev/null 2>&1 &
 publisher_pid=$!
 
