@@ -6,11 +6,14 @@ set -eo pipefail
 
 workspace_dir="${1:-$HOME/countup_ws}"
 log_file="$(mktemp)"
+topic_log="$(mktemp)"
 
 source /opt/ros/jazzy/setup.bash
 cd "$workspace_dir"
 colcon build --packages-select countup_monitor
 source install/setup.bash
+timeout 6s ros2 topic echo /countup_timeout >"$topic_log" 2>&1 &
+topic_pid=$!
 
 set +e
 timeout 5s ros2 run countup_monitor monitor \
@@ -22,14 +25,31 @@ cat "$log_file"
 
 if [ "$run_status" -ne 124 ]; then
   echo "Monitor did not run until the timeout."
-  rm -f "$log_file"
+  rm -f "$log_file" "$topic_log"
+  exit 1
+fi
+
+set +e
+wait "$topic_pid"
+topic_status=$?
+set -e
+
+if [ "$topic_status" -ne 124 ]; then
+  echo "Topic echo did not run until the timeout."
+  rm -f "$log_file" "$topic_log"
+  exit 1
+fi
+
+if ! grep -q "data: true" "$topic_log"; then
+  echo "Timeout state was not published on /countup_timeout."
+  rm -f "$log_file" "$topic_log"
   exit 1
 fi
 
 if ! grep -q "Count messages timed out" "$log_file"; then
   echo "Timeout warning was not found."
-  rm -f "$log_file"
+  rm -f "$log_file" "$topic_log"
   exit 1
 fi
 
-rm -f "$log_file"
+rm -f "$log_file" "$topic_log"
