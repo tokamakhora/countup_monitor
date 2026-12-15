@@ -24,13 +24,13 @@ ROS 2 のカウントアップトピックを監視し、メッセージが一�
 ## ビルド
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-mkdir -p ~/countup_ws/src
-cd ~/countup_ws/src
-git clone https://github.com/tokamakhora/countup_monitor.git
-cd ~/countup_ws
-colcon build --packages-select countup_monitor
-source install/setup.bash
+$ source /opt/ros/jazzy/setup.bash
+$ mkdir -p ~/countup_ws/src
+$ cd ~/countup_ws/src
+$ git clone https://github.com/tokamakhora/countup_monitor.git
+$ cd ~/countup_ws
+$ colcon build --packages-select countup_monitor
+$ source install/setup.bash
 ```
 
 ## 実行と動作確認
@@ -42,9 +42,9 @@ source install/setup.bash
 監視ノードを起動する前に、端末1で警告トピックを表示します。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/countup_ws/install/setup.bash
-ros2 topic echo /countup_timeout
+$ source /opt/ros/jazzy/setup.bash
+$ source ~/countup_ws/install/setup.bash
+$ ros2 topic echo /countup_timeout
 ```
 
 ### 2. 監視ノードを起動する
@@ -52,9 +52,9 @@ ros2 topic echo /countup_timeout
 端末2でノードを起動します。既定のタイムアウト時間は2秒です。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/countup_ws/install/setup.bash
-ros2 run countup_monitor monitor
+$ source /opt/ros/jazzy/setup.bash
+$ source ~/countup_ws/install/setup.bash
+$ ros2 run countup_monitor monitor
 ```
 
 カウントが届かない状態が2秒続くと、端末1に `data: true` が表示されます。
@@ -62,7 +62,7 @@ ros2 run countup_monitor monitor
 タイムアウト時間は起動時に変更できます。たとえば1秒に設定する場合は、端末2で次のコマンドを使います。
 
 ```bash
-ros2 run countup_monitor monitor --ros-args -p timeout_sec:=1.0
+$ ros2 run countup_monitor monitor --ros-args -p timeout_sec:=1.0
 ```
 
 ### 3. カウントを送る
@@ -70,9 +70,9 @@ ros2 run countup_monitor monitor --ros-args -p timeout_sec:=1.0
 端末3でカウントを送ります。監視ノードは受信を再開すると復旧状態をPublishし、端末1に `data: false` が表示されます。
 
 ```bash
-source /opt/ros/jazzy/setup.bash
-source ~/countup_ws/install/setup.bash
-ros2 topic pub -r 2 /countup std_msgs/msg/Int16 "{data: 1}"
+$ source /opt/ros/jazzy/setup.bash
+$ source ~/countup_ws/install/setup.bash
+$ ros2 topic pub -r 2 /countup std_msgs/msg/Int16 "{data: 1}"
 ```
 
 端末3で `Ctrl+C` を押して送信を止めると、タイムアウト後に再び `data: true` が表示されます。
@@ -80,10 +80,10 @@ ros2 topic pub -r 2 /countup std_msgs/msg/Int16 "{data: 1}"
 ## テスト
 
 ```bash
-cd ~/countup_ws
-bash src/countup_monitor/test/test_monitor.bash ~/countup_ws
-colcon test --packages-select countup_monitor
-colcon test-result --verbose
+$ cd ~/countup_ws
+$ bash src/countup_monitor/test/test_monitor.bash ~/countup_ws
+$ colcon test --packages-select countup_monitor
+$ colcon test-result --verbose
 ```
 
 GitHub Actionsでも、ROS 2 Jazzy環境でビルドとテストを実行します。
