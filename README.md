@@ -44,7 +44,7 @@ $ source install/setup.bash
 ```bash
 $ source /opt/ros/jazzy/setup.bash
 $ source ~/countup_ws/install/setup.bash
-$ ros2 topic echo /countup_timeout
+$ ros2 topic echo /countup_timeout std_msgs/msg/Bool
 ```
 
 ### 2. 監視ノードを起動する
