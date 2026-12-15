@@ -15,6 +15,12 @@ source install/setup.bash
 timeout 6s ros2 topic echo /countup_timeout >"$topic_log" 2>&1 &
 topic_pid=$!
 
+(
+  sleep 2
+  timeout 2s ros2 topic pub -r 2 /countup std_msgs/msg/Int16 "{data: 1}"
+) >/dev/null 2>&1 &
+publisher_pid=$!
+
 set +e
 timeout 5s ros2 run countup_monitor monitor \
   --ros-args -p timeout_sec:=1.0 >"$log_file" 2>&1
@@ -42,6 +48,12 @@ fi
 
 if ! grep -q "data: true" "$topic_log"; then
   echo "Timeout state was not published on /countup_timeout."
+  rm -f "$log_file" "$topic_log"
+  exit 1
+fi
+
+if ! grep -q "data: false" "$topic_log"; then
+  echo "Recovery state was not published on /countup_timeout."
   rm -f "$log_file" "$topic_log"
   exit 1
 fi
